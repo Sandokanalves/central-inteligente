@@ -1,5 +1,8 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/CentralInteligente.API/CentralInteligente.API.csproj" />
+    <Project Path="src/CentralInteligente.Aplicacao/CentralInteligente.Aplicacao.csproj" />
     <Project Path="src/CentralInteligente.Dominio/CentralInteligente.Dominio.csproj" />
+    <Project Path="src/CentralInteligente.Infraestrutura/CentralInteligente.Infraestrutura.csproj" />
   </Folder>
 </Solution>
