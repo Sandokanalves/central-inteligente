@@ -12,4 +12,9 @@
     <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\CentralInteligente.Aplicacao\CentralInteligente.Aplicacao.csproj" />
+    <ProjectReference Include="..\CentralInteligente.Infraestrutura\CentralInteligente.Infraestrutura.csproj" />
+  </ItemGroup>
+
 </Project>
