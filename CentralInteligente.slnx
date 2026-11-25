@@ -5,4 +5,8 @@
     <Project Path="src/CentralInteligente.Dominio/CentralInteligente.Dominio.csproj" />
     <Project Path="src/CentralInteligente.Infraestrutura/CentralInteligente.Infraestrutura.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CentralInteligente.Arquitetura.Testes/CentralInteligente.Arquitetura.Testes.csproj" />
+    <Project Path="tests/CentralInteligente.Dominio.Testes/CentralInteligente.Dominio.Testes.csproj" />
+  </Folder>
 </Solution>
