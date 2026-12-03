@@ -1,8 +1,13 @@
+using CentralInteligente.Infraestrutura;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+var connectionString = builder.Configuration.GetConnectionString("Padrao")
+    ?? throw new InvalidOperationException("Connection string 'Padrao' não configurada.");
+
+builder.Services.AdicionarInfraestrutura(connectionString);
 
 var app = builder.Build();
 
