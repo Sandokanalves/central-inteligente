@@ -16,6 +16,12 @@ public static class DependenciasInfraestrutura
         servicos.AddDbContext<CentralInteligenteDbContext>(opcoes =>
             opcoes.UseNpgsql(connectionString));
 
+
+        servicos.AddScoped<IUnidadeDeTrabalho>(sp =>
+    sp.GetRequiredService<CentralInteligenteDbContext>());
+
+servicos.AddScoped<IRepositorioEmpresas, RepositorioEmpresas>();
+
         return servicos;
     }
 }
