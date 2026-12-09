@@ -2,6 +2,7 @@ using CentralInteligente.Aplicacao.Comum;
 using CentralInteligente.Dominio.Chamados;
 using CentralInteligente.Dominio.Empresas;
 using Microsoft.EntityFrameworkCore;
+using CentralInteligente.Dominio.Usuarios;
 
 namespace CentralInteligente.Infraestrutura.Persistencia;
 
@@ -14,6 +15,7 @@ public sealed class CentralInteligenteDbContext(
 
     public DbSet<Empresa> Empresas => Set<Empresa>();
     public DbSet<Chamado> Chamados => Set<Chamado>();
+    public DbSet<Usuario> Usuarios => Set<Usuario>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -22,6 +24,8 @@ public sealed class CentralInteligenteDbContext(
         //Filtro Global Multi-Tenant (Fail-Closed): sem EmpresaId válido, retorna 0 chamados.
          modelBuilder.Entity<Chamado>()
             .HasQueryFilter(c => c.EmpresaId == EmpresaAtualId);
+        modelBuilder.Entity<Usuario>()
+            .HasQueryFilter(u => u.EmpresaId == EmpresaAtualId);
     }
      
     public Task<int> SalvarAlteracoesAsync(CancellationToken cancellationToken = default) =>

@@ -1,7 +1,13 @@
+using System.Text;
 using CentralInteligente.API.Endpoints;
 using CentralInteligente.API.Middlewares;
+using CentralInteligente.API.Seguranca;
+using CentralInteligente.Aplicacao.Autenticacao;
+using CentralInteligente.Aplicacao.Comum;
 using CentralInteligente.Aplicacao.Empresas;
 using CentralInteligente.Infraestrutura;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,7 +19,38 @@ var connectionString = builder.Configuration.GetConnectionString("Padrao")
     ?? throw new InvalidOperationException("Connection string 'Padrao' não configurada.");
 
 builder.Services.AdicionarInfraestrutura(connectionString);
+
+// Segurança e Multi-tenancy via HTTP/JWT
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IContextoTenant, ContextoTenantHttp>();
+builder.Services.AddSingleton<IGeradorTokenJwt, GeradorTokenJwt>();
+
+// Casos de uso
 builder.Services.AddScoped<CriarEmpresaCasoDeUso>();
+builder.Services.AddScoped<RegistrarUsuarioCasoDeUso>();
+builder.Services.AddScoped<LoginCasoDeUso>();
+
+// Autenticação JWT Bearer
+var chaveJwt = builder.Configuration["Jwt:ChaveSecreta"]
+    ?? throw new InvalidOperationException("Jwt:ChaveSecreta não configurada.");
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(opcoes =>
+    {
+        opcoes.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Emissor"],
+            ValidAudience = builder.Configuration["Jwt:Audiencia"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(chaveJwt))
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -26,6 +63,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Ordem obrigatória: 1º Autenticação (quem é), 2º Autorização (o que pode fazer)
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapEndpointsEmpresas();
+app.MapEndpointsAuth();
 
 app.Run();

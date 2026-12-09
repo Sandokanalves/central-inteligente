@@ -2,6 +2,10 @@ using CentralInteligente.Aplicacao.Comum;
 using CentralInteligente.Infraestrutura.Persistencia;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using CentralInteligente.Infraestrutura.Persistencia.Repositorios;
+using CentralInteligente.Aplicacao.Empresas;
+using CentralInteligente.Aplicacao.Autenticacao;
+using CentralInteligente.Infraestrutura.Seguranca;
 
 namespace CentralInteligente.Infraestrutura;
 
@@ -18,10 +22,14 @@ public static class DependenciasInfraestrutura
 
 
         servicos.AddScoped<IUnidadeDeTrabalho>(sp =>
-    sp.GetRequiredService<CentralInteligenteDbContext>());
+        sp.GetRequiredService<CentralInteligenteDbContext>())    ;
 
-servicos.AddScoped<IRepositorioEmpresas, RepositorioEmpresas>();
+        servicos.AddSingleton<IServicoHashSenha, ServicoHashSenhaPbkdf2>(    );
+        servicos.AddScoped<IRepositorioUsuarios, RepositorioUsuarios>();
+        
 
-        return servicos;
+        servicos.AddScoped<IRepositorioEmpresas, RepositorioEmpresas>();
+
+            return servicos;
     }
 }

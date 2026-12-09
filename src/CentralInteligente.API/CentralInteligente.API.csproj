@@ -9,6 +9,7 @@
 
   <ItemGroup>
   <!-- Fixado por causa do GHSA-v5pm-xwqc-g5wc. Remover quando Microsoft.AspNetCore.OpenApi trouxer versão corrigida. -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.12" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.7" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
