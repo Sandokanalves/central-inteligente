@@ -8,6 +8,7 @@ using CentralInteligente.Aplicacao.Empresas;
 using CentralInteligente.Infraestrutura;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using CentralInteligente.Aplicacao.Chamados;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +30,8 @@ builder.Services.AddSingleton<IGeradorTokenJwt, GeradorTokenJwt>();
 builder.Services.AddScoped<CriarEmpresaCasoDeUso>();
 builder.Services.AddScoped<RegistrarUsuarioCasoDeUso>();
 builder.Services.AddScoped<LoginCasoDeUso>();
+builder.Services.AddScoped<AbrirChamadoCasoDeUso>();
+builder.Services.AddScoped<AlterarStatusChamadoCasoDeUso>();
 
 // Autenticação JWT Bearer
 var chaveJwt = builder.Configuration["Jwt:ChaveSecreta"]
@@ -69,5 +72,6 @@ app.UseAuthorization();
 
 app.MapEndpointsEmpresas();
 app.MapEndpointsAuth();
+app.MapEndpointsChamados();
 
 app.Run();

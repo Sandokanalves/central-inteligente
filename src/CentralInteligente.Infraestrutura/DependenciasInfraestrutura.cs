@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using CentralInteligente.Infraestrutura.Persistencia.Repositorios;
 using CentralInteligente.Aplicacao.Empresas;
 using CentralInteligente.Aplicacao.Autenticacao;
+using CentralInteligente.Aplicacao.Chamados;
 using CentralInteligente.Infraestrutura.Seguranca;
 
 namespace CentralInteligente.Infraestrutura;
@@ -27,8 +28,10 @@ public static class DependenciasInfraestrutura
         servicos.AddSingleton<IServicoHashSenha, ServicoHashSenhaPbkdf2>(    );
         servicos.AddScoped<IRepositorioUsuarios, RepositorioUsuarios>();
         
-
-        servicos.AddScoped<IRepositorioEmpresas, RepositorioEmpresas>();
+        servicos.AddScoped<IRepositorioChamados, RepositorioChamados>();
+        
+        
+    servicos.AddScoped<IRepositorioEmpresas, RepositorioEmpresas>();
 
             return servicos;
     }
