@@ -11,12 +11,15 @@ public sealed class Chamado : EntidadeMultiTenant
     public PrioridadeChamado Prioridade { get; private set; }
     public Guid? ResponsavelId { get; private set; }
     public DateTimeOffset? ResolvidoEmUtc { get; private set; }
+    public DateTimeOffset PrazoPrimeiraRespostaUtc { get; private set; }
+    public DateTimeOffset PrazoResolucaoUtc { get; private set; }
+    public DateTimeOffset? PrimeiroAtendimentoEmUtc { get; private set; }
 
     private Chamado(
         Guid empresaId,
         Protocolo protocolo,
         string titulo,
-        string descricao,
+        string descricao, PrazoSla prazoSla, 
         PrioridadeChamado prioridade) : base(empresaId)
     {
         Protocolo = protocolo;
@@ -24,6 +27,8 @@ public sealed class Chamado : EntidadeMultiTenant
         Descricao = descricao;
         Prioridade = prioridade;
         Status = StatusChamado.Aberto;
+        PrazoPrimeiraRespostaUtc = prazoSla.PrazoPrimeiraRespostaUtc;
+        PrazoResolucaoUtc = prazoSla.PrazoResolucaoUtc;
     }
 
     // Construtor reservado para o EF Core
@@ -51,10 +56,11 @@ public sealed class Chamado : EntidadeMultiTenant
             throw new ExcecaoDeDominio("Prioridade inválida.");
 
         var protocolo = Protocolo.Gerar(agoraUtc);
-        return new Chamado(empresaId, protocolo, titulo.Trim(), descricao.Trim(), prioridade);
+        var prazoSla = PoliticaSla.Calcular(prioridade, agoraUtc);
+        return new Chamado(empresaId, protocolo, titulo.Trim(), descricao.Trim(), prazoSla, prioridade);
     }
 
-    public void IniciarAtendimento(Guid responsavelId)
+    public void IniciarAtendimento(Guid responsavelId, DateTimeOffset agoraUtc)
     {
         if (Status != StatusChamado.Aberto)
             throw new ExcecaoDeDominio("Apenas chamados abertos podem iniciar atendimento.");
@@ -63,6 +69,7 @@ public sealed class Chamado : EntidadeMultiTenant
             throw new ExcecaoDeDominio("O responsável pelo atendimento é obrigatório.");
 
         ResponsavelId = responsavelId;
+        PrimeiroAtendimentoEmUtc ??= agoraUtc;
         Status = StatusChamado.EmAtendimento;
         RegistrarAtualizacao();
     }
@@ -103,4 +110,22 @@ public sealed class Chamado : EntidadeMultiTenant
         Status = StatusChamado.Cancelado;
         RegistrarAtualizacao();
     }
+    public bool SlaPrimeiraRespostaViolado(DateTimeOffset agoraUtc)
+    {
+        if (Status == StatusChamado.Cancelado)
+        return false;
+
+        var referencia = PrimeiroAtendimentoEmUtc ?? agoraUtc;
+        return referencia > PrazoPrimeiraRespostaUtc;
+    }
+
+    public bool SlaResolucaoViolado(DateTimeOffset agoraUtc)
+    {
+        if (Status == StatusChamado.Cancelado)
+        return false;
+
+        var referencia = ResolvidoEmUtc ?? agoraUtc;
+        return referencia > PrazoResolucaoUtc;
+    }
+
 }

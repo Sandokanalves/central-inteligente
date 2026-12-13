@@ -42,6 +42,15 @@ namespace CentralInteligente.Infraestrutura.Persistencia.Migracoes
                     b.Property<Guid>("EmpresaId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset>("PrazoPrimeiraRespostaUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("PrazoResolucaoUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("PrimeiroAtendimentoEmUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("Prioridade")
                         .HasColumnType("integer");
 
@@ -65,6 +74,8 @@ namespace CentralInteligente.Infraestrutura.Persistencia.Migracoes
                         .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EmpresaId", "PrazoResolucaoUtc");
 
                     b.HasIndex("EmpresaId", "Protocolo")
                         .IsUnique();

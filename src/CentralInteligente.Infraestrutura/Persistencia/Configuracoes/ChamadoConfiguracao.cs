@@ -41,5 +41,9 @@ public sealed class ChamadoConfiguracao : IEntityTypeConfiguration<Chamado>
             .IsRequired();
 
         builder.Property(c => c.CriadoEmUtc).IsRequired();
+
+        builder.Property(c => c.PrazoPrimeiraRespostaUtc).IsRequired();
+        builder.Property(c => c.PrazoResolucaoUtc).IsRequired();
+        builder.HasIndex(c => new { c.EmpresaId, c.PrazoResolucaoUtc });
     }
 }

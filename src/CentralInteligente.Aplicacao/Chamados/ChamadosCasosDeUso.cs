@@ -40,7 +40,7 @@ public sealed class AlterarStatusChamadoCasoDeUso(
         CancellationToken cancellationToken = default)
     {
         var chamado = await ObterOuFalharAsync(chamadoId, cancellationToken);
-        chamado.IniciarAtendimento(responsavelId);
+        chamado.IniciarAtendimento(responsavelId, DateTimeOffset.UtcNow);
         await unidadeDeTrabalho.SalvarAlteracoesAsync(cancellationToken);
         return ChamadoResposta.DeEntidade(chamado);
     }

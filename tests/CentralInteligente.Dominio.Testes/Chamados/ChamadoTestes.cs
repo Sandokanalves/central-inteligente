@@ -41,7 +41,7 @@ public class ChamadoTestes
         var atendenteId = Guid.CreateVersion7();
         var dataResolucao = DataBase.AddHours(2);
 
-        chamado.IniciarAtendimento(atendenteId);
+        chamado.IniciarAtendimento(atendenteId, DataBase);
         chamado.Resolver(dataResolucao);
 
         Assert.Equal(StatusChamado.Resolvido, chamado.Status);
@@ -61,7 +61,7 @@ public class ChamadoTestes
     public void Reabrir_DentroDoPrazoDe7Dias_DeveVoltarParaAberto()
     {
         var chamado = CriarChamadoValido();
-        chamado.IniciarAtendimento(Guid.CreateVersion7());
+        chamado.IniciarAtendimento(Guid.CreateVersion7(), DataBase);
         chamado.Resolver(DataBase);
 
         chamado.Reabrir(DataBase.AddDays(7));
@@ -75,7 +75,7 @@ public class ChamadoTestes
     public void Reabrir_AposPrazoDe7Dias_DeveLancarExcecaoDeDominio()
     {
         var chamado = CriarChamadoValido();
-        chamado.IniciarAtendimento(Guid.CreateVersion7());
+        chamado.IniciarAtendimento(Guid.CreateVersion7(), DataBase);
         chamado.Resolver(DataBase);
 
         Assert.Throws<ExcecaoDeDominio>(() =>
@@ -86,9 +86,35 @@ public class ChamadoTestes
     public void Cancelar_ChamadoResolvido_DeveLancarExcecaoDeDominio()
     {
         var chamado = CriarChamadoValido();
-        chamado.IniciarAtendimento(Guid.CreateVersion7());
+        chamado.IniciarAtendimento(Guid.CreateVersion7(), DataBase);
         chamado.Resolver(DataBase);
 
         Assert.Throws<ExcecaoDeDominio>(() => chamado.Cancelar());
     }
+
+    [Fact]
+    public void Abrir_PrioridadeCritica_DeveDefinirSlaDe1HoraEResolucaoDe4Horas()
+    {
+    var chamado = Chamado.Abrir(
+        Guid.CreateVersion7(),
+        "Sistema fora do ar",
+        "Producao inacessivel.",
+        PrioridadeChamado.Critica,
+        DataBase);
+
+        Assert.Equal(DataBase.AddHours(1), chamado.PrazoPrimeiraRespostaUtc);
+        Assert.Equal(DataBase.AddHours(4), chamado.PrazoResolucaoUtc);
+        Assert.False(chamado.SlaResolucaoViolado(DataBase.AddHours(4)));
+        Assert.True(chamado.SlaResolucaoViolado(DataBase.AddHours(4).AddMinutes(1)));
+    }
+
+    [Fact]
+    public void SlaResolucaoViolado_ChamadoCanceladoAposPrazo_DeveRetornarFalse()
+    {
+        var chamado = CriarChamadoValido();
+        chamado.Cancelar();
+
+        Assert.False(chamado.SlaResolucaoViolado(DataBase.AddDays(10)));
+    }
+
 }

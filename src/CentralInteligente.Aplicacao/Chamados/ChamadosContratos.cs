@@ -24,7 +24,11 @@ public sealed record ChamadoResposta(
     string Prioridade,
     Guid? ResponsavelId,
     DateTimeOffset CriadoEmUtc,
-    DateTimeOffset? ResolvidoEmUtc)
+    DateTimeOffset? ResolvidoEmUtc,
+    DateTimeOffset PrazoPrimeiraRespostaUtc,
+    DateTimeOffset PrazoResolucaoUtc,
+    DateTimeOffset? PrimeiroAtendimentoEmUtc,
+    bool SlaResolucaoViolado)
 {
     public static ChamadoResposta DeEntidade(Chamado chamado) => new(
         chamado.Id,
@@ -36,5 +40,9 @@ public sealed record ChamadoResposta(
         chamado.Prioridade.ToString(),
         chamado.ResponsavelId,
         chamado.CriadoEmUtc,
-        chamado.ResolvidoEmUtc);
+        chamado.ResolvidoEmUtc,
+        chamado.PrazoPrimeiraRespostaUtc,
+        chamado.PrazoResolucaoUtc,
+        chamado.PrimeiroAtendimentoEmUtc,
+        chamado.SlaResolucaoViolado(DateTimeOffset.UtcNow));
 }
