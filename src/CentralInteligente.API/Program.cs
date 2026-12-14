@@ -75,3 +75,4 @@ app.MapEndpointsAuth();
 app.MapEndpointsChamados();
 
 app.Run();
+public partial class Program;
