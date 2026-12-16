@@ -18,6 +18,7 @@ public sealed class CentralInteligenteWebFactory : WebApplicationFactory<Program
         builder.UseSetting("Jwt:ChaveSecreta", "ChaveSecretaTestesIntegracaoCentralInteligente2026!");
         builder.UseSetting("Jwt:Emissor", "CentralInteligente");
         builder.UseSetting("Jwt:Audiencia", "CentralInteligente.Clientes");
+        builder.UseSetting("ConnectionStrings:Redis", "localhost:6379");
     }
 
     public async Task InitializeAsync()

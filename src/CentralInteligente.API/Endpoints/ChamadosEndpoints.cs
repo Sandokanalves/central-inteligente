@@ -49,14 +49,13 @@ public static class ChamadosEndpoints
         return TypedResults.Created($"/api/chamados/{resposta.Id}", resposta);
     }
 
-    private static async Task<Ok<IReadOnlyList<ChamadoResposta>>> ListarAsync(
-        StatusChamado? status,
-        IRepositorioChamados repositorio,
-        CancellationToken cancellationToken)
+   private static async Task<Ok<IReadOnlyList<ChamadoResposta>>> ListarAsync(
+    StatusChamado? status,
+    ListarChamadosCasoDeUso casoDeUso,
+    CancellationToken cancellationToken)
     {
-        var chamados = await repositorio.ListarAsync(status, cancellationToken);
-        var resposta = chamados.Select(ChamadoResposta.DeEntidade).ToList();
-        return TypedResults.Ok<IReadOnlyList<ChamadoResposta>>(resposta);
+        var resposta = await casoDeUso.ExecutarAsync(status, cancellationToken);
+        return TypedResults.Ok(resposta);
     }
 
     private static async Task<Results<Ok<ChamadoResposta>, NotFound>> ObterPorIdAsync(

@@ -19,7 +19,10 @@ builder.Services.AddProblemDetails();
 var connectionString = builder.Configuration.GetConnectionString("Padrao")
     ?? throw new InvalidOperationException("Connection string 'Padrao' não configurada.");
 
-builder.Services.AdicionarInfraestrutura(connectionString);
+var redisConnectionString = builder.Configuration.GetConnectionString("Redis")
+    ?? throw new InvalidOperationException("Connection string 'Redis' não configurada.");
+
+builder.Services.AdicionarInfraestrutura(connectionString, redisConnectionString);
 
 // Segurança e Multi-tenancy via HTTP/JWT
 builder.Services.AddHttpContextAccessor();
@@ -32,6 +35,7 @@ builder.Services.AddScoped<RegistrarUsuarioCasoDeUso>();
 builder.Services.AddScoped<LoginCasoDeUso>();
 builder.Services.AddScoped<AbrirChamadoCasoDeUso>();
 builder.Services.AddScoped<AlterarStatusChamadoCasoDeUso>();
+builder.Services.AddScoped<ListarChamadosCasoDeUso>();
 
 // Autenticação JWT Bearer
 var chaveJwt = builder.Configuration["Jwt:ChaveSecreta"]

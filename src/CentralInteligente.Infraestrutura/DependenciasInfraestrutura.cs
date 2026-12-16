@@ -7,6 +7,7 @@ using CentralInteligente.Aplicacao.Empresas;
 using CentralInteligente.Aplicacao.Autenticacao;
 using CentralInteligente.Aplicacao.Chamados;
 using CentralInteligente.Infraestrutura.Seguranca;
+using CentralInteligente.Infraestrutura.Cache;
 
 namespace CentralInteligente.Infraestrutura;
 
@@ -14,7 +15,7 @@ public static class DependenciasInfraestrutura
 {
     public static IServiceCollection AdicionarInfraestrutura(
         this IServiceCollection servicos,
-        string connectionString)
+        string connectionString, string redisConnectionString)
     {
         servicos.AddScoped<IContextoTenant, ContextoTenantPadrao>();
 
@@ -30,8 +31,14 @@ public static class DependenciasInfraestrutura
         
         servicos.AddScoped<IRepositorioChamados, RepositorioChamados>();
         
+        servicos.AddStackExchangeRedisCache(opcoes =>
+        {
+            opcoes.Configuration = redisConnectionString;
+            opcoes.InstanceName = "central-inteligente:";
+        });
+        servicos.AddSingleton<IServicoCache, ServicoCacheRedis>();
         
-    servicos.AddScoped<IRepositorioEmpresas, RepositorioEmpresas>();
+        servicos.AddScoped<IRepositorioEmpresas, RepositorioEmpresas>();
 
             return servicos;
     }
