@@ -1,0 +1,79 @@
+name: CI - Central Inteligente
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-e-testes:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: central_inteligente
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: dev_local_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      rabbitmq:
+        image: rabbitmq:4-management-alpine
+        env:
+          RABBITMQ_DEFAULT_USER: guest
+          RABBITMQ_DEFAULT_PASS: dev_local_password
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: 1. Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: 2. Instalar .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: 3. Restaurar dependências
+        run: dotnet restore
+
+      - name: 4. Compilar em modo Release
+        run: dotnet build --configuration Release --no-restore
+
+      - name: 5. Auditoria de segurança (NuGet)
+        run: |
+          SAIDA=$(dotnet list package --vulnerable --include-transitive)
+          echo "$SAIDA"
+          if echo "$SAIDA" | grep -q "has the following vulnerable packages"; then
+            echo "Falha de segurança: pacotes vulneráveis encontrados!"
+            exit 1
+          fi
+
+      - name: 6. Rodar todos os testes (Unitários, Arquitetura e Integração)
+        run: dotnet test --configuration Release --no-build --verbosity normal
+
+      - name: 7. Validar build da imagem Docker de produção
+        run: docker build -t centralinteligente-api:ci .
