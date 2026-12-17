@@ -45,5 +45,29 @@ services:
       timeout: 5s
       retries: 5
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: central-inteligente-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Padrao: Host=postgres;Port=5432;Database=central_inteligente;Username=postgres;Password=dev_local_password
+      ConnectionStrings__Redis: redis:6379
+      ConnectionStrings__RabbitMq: amqp://guest:dev_local_password@rabbitmq:5672
+      Jwt__ChaveSecreta: ChaveSecretaDevCentralInteligente2026ComMaisDe32Caracteres!
+      Jwt__Emissor: CentralInteligente
+      Jwt__Audiencia: CentralInteligente.Clientes
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
 volumes:
   postgres_dados:
