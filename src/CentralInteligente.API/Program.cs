@@ -9,6 +9,7 @@ using CentralInteligente.Infraestrutura;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using CentralInteligente.Aplicacao.Chamados;
+using CentralInteligente.API.Workers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +23,11 @@ var connectionString = builder.Configuration.GetConnectionString("Padrao")
 var redisConnectionString = builder.Configuration.GetConnectionString("Redis")
     ?? throw new InvalidOperationException("Connection string 'Redis' não configurada.");
 
-builder.Services.AdicionarInfraestrutura(connectionString, redisConnectionString);
+var rabbitMqConnectionString =  builder.Configuration.GetConnectionString("RabbitMq")
+    ?? throw new InvalidOperationException("Connection string 'RabbitMq' não configurada.");
+
+builder.Services.AdicionarInfraestrutura(connectionString, redisConnectionString, rabbitMqConnectionString);
+builder.Services.AddHostedService<ConsumidorNotificacoesChamado>();
 
 // Segurança e Multi-tenancy via HTTP/JWT
 builder.Services.AddHttpContextAccessor();

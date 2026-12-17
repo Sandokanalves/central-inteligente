@@ -7,7 +7,7 @@ namespace CentralInteligente.Aplicacao.Chamados;
 public sealed class AbrirChamadoCasoDeUso(
     IRepositorioChamados repositorio,
     IContextoTenant contextoTenant,
-    IUnidadeDeTrabalho unidadeDeTrabalho, IServicoCache cache)
+    IUnidadeDeTrabalho unidadeDeTrabalho, IServicoCache cache, IPublicadorEventos publicador)
 {
     public async Task<ChamadoResposta> ExecutarAsync(
         AbrirChamadoRequisicao requisicao,
@@ -26,6 +26,16 @@ public sealed class AbrirChamadoCasoDeUso(
         await repositorio.AdicionarAsync(chamado, cancellationToken);
         await unidadeDeTrabalho.SalvarAlteracoesAsync(cancellationToken);
         await cache.RemoverAsync(ListarChamadosCasoDeUso.ChaveCacheLista(chamado.EmpresaId), cancellationToken);
+        await publicador.PublicarAsync(
+        "chamado.aberto",
+        new ChamadoAbertoEvento(
+        chamado.Id,
+        chamado.EmpresaId,
+        chamado.Protocolo.Codigo,
+        chamado.Titulo,
+        chamado.Prioridade.ToString(),
+        chamado.PrazoResolucaoUtc),
+        cancellationToken);
 
         return ChamadoResposta.DeEntidade(chamado);
     }

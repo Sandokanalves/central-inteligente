@@ -8,6 +8,7 @@ using CentralInteligente.Aplicacao.Autenticacao;
 using CentralInteligente.Aplicacao.Chamados;
 using CentralInteligente.Infraestrutura.Seguranca;
 using CentralInteligente.Infraestrutura.Cache;
+using CentralInteligente.Infraestrutura.Mensageria;
 
 namespace CentralInteligente.Infraestrutura;
 
@@ -15,7 +16,7 @@ public static class DependenciasInfraestrutura
 {
     public static IServiceCollection AdicionarInfraestrutura(
         this IServiceCollection servicos,
-        string connectionString, string redisConnectionString)
+        string connectionString, string redisConnectionString, string rabbitMqConnectionString)
     {
         servicos.AddScoped<IContextoTenant, ContextoTenantPadrao>();
 
@@ -38,6 +39,9 @@ public static class DependenciasInfraestrutura
         });
         servicos.AddSingleton<IServicoCache, ServicoCacheRedis>();
         
+        servicos.AddSingleton<IPublicadorEventos>(_ =>
+            new PublicadorEventosRabbitMq(rabbitMqConnectionString));
+
         servicos.AddScoped<IRepositorioEmpresas, RepositorioEmpresas>();
 
             return servicos;
