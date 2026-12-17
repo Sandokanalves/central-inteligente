@@ -77,3 +77,26 @@ jobs:
 
       - name: 7. Validar build da imagem Docker de produção
         run: docker build -t centralinteligente-api:ci .
+  
+  publicar-imagem:
+    name: CD - Publicar imagem Docker no GHCR
+    needs: build-e-testes
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: 1. Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: 2. Login no GitHub Container Registry (GHCR)
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: 3. Build e Push da imagem (latest + SHA do commit)
+        run: |
+          IMAGEM="ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+          docker build -t "$IMAGEM:latest" -t "$IMAGEM:${{ github.sha }}" .
+          docker push "$IMAGEM:latest"
+          docker push "$IMAGEM:${{ github.sha }}"
