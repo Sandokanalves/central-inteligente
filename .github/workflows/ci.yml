@@ -50,10 +50,10 @@ jobs:
 
     steps:
       - name: 1. Baixar código do repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: 2. Instalar .NET 10 SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -89,14 +89,18 @@ jobs:
 
     steps:
       - name: 1. Baixar código do repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: 2. Login no GitHub Container Registry (GHCR)
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+        uses: docker/login-action@v4   
+        with:
+          registry: g   hcr.io
+        username: ${{ github.a   ctor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: 3. Build e Push da imagem (latest + SHA do commit)
         run: |
-          IMAGEM="ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
-          docker build -t "$IMAGEM:latest" -t "$IMAGEM:${{ github.sha }}" .
-          docker push "$IMAGEM:latest"
-          docker push "$IMAGEM:${{ github.sha }}"
+        IMAGEM="ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+        docker build --provenance=false -t "$IMAGEM:latest" -t "$IMAGEM:${{ github.sha }}" .
+        docker push "$IMAGEM:latest"
+        docker push "$IMAGEM:${{ github.sha }}"
