@@ -34,3 +34,8 @@ public sealed class CentralInteligenteWebFactory : WebApplicationFactory<Program
 
     public new Task DisposeAsync() => base.DisposeAsync().AsTask();
 }
+[CollectionDefinition(Nome)]
+public sealed class ColecaoApiTestes : ICollectionFixture<CentralInteligenteWebFactory>
+{
+    public const string Nome = "API Testes";
+}

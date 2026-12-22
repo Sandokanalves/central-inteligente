@@ -10,12 +10,55 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using CentralInteligente.Aplicacao.Chamados;
 using CentralInteligente.API.Workers;
+using CentralInteligente.API.Saude;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddExceptionHandler<TratadorExcecoesGlobal>();
 builder.Services.AddProblemDetails();
+// Faz o console exibir os dados do escopo (CorrelationId) em cada linha de log
+builder.Logging.AddSimpleConsole(opcoes => opcoes.IncludeScopes = true);
+
+// OpenTelemetry: Logs + Traces + Métricas via padrão aberto OTLP
+const string nomeServico = "CentralInteligente.API";
+var otlpEndpoint = builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"];
+
+builder.Logging.AddOpenTelemetry(opcoes =>
+{
+    opcoes.IncludeFormattedMessage = true;
+    opcoes.IncludeScopes = true; // inclui o CorrelationId em todos os logs!
+    if (!string.IsNullOrWhiteSpace(otlpEndpoint))
+        opcoes.AddOtlpExporter(e => e.Endpoint = new Uri(otlpEndpoint));
+});
+
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(r => r.AddService(nomeServico))
+    .WithTracing(tracing =>
+    {
+        tracing.AddAspNetCoreInstrumentation();
+        if (!string.IsNullOrWhiteSpace(otlpEndpoint))
+            tracing.AddOtlpExporter(e => e.Endpoint = new Uri(otlpEndpoint));
+    })
+    .WithMetrics(metrics =>
+    {
+        metrics.AddAspNetCoreInstrumentation();
+        if (!string.IsNullOrWhiteSpace(otlpEndpoint))
+            metrics.AddOtlpExporter(e => e.Endpoint = new Uri(otlpEndpoint));
+    });
+
+// Tags separam Liveness de Readiness
+builder.Services.AddHealthChecks()
+    .AddCheck("api", () => HealthCheckResult.Healthy("API no ar."), tags: ["live"])
+    .AddCheck<PostgresHealthCheck>("postgresql", tags: ["ready"])
+    .AddCheck<RedisHealthCheck>("redis", tags: ["ready"])
+    .AddCheck<RabbitMqHealthCheck>("rabbitmq", tags: ["ready"]);
 
 var connectionString = builder.Configuration.GetConnectionString("Padrao")
     ?? throw new InvalidOperationException("Connection string 'Padrao' não configurada.");
@@ -23,7 +66,7 @@ var connectionString = builder.Configuration.GetConnectionString("Padrao")
 var redisConnectionString = builder.Configuration.GetConnectionString("Redis")
     ?? throw new InvalidOperationException("Connection string 'Redis' não configurada.");
 
-var rabbitMqConnectionString =  builder.Configuration.GetConnectionString("RabbitMq")
+var rabbitMqConnectionString = builder.Configuration.GetConnectionString("RabbitMq")
     ?? throw new InvalidOperationException("Connection string 'RabbitMq' não configurada.");
 
 builder.Services.AdicionarInfraestrutura(connectionString, redisConnectionString, rabbitMqConnectionString);
@@ -66,6 +109,7 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
@@ -82,6 +126,18 @@ app.UseAuthorization();
 app.MapEndpointsEmpresas();
 app.MapEndpointsAuth();
 app.MapEndpointsChamados();
+
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = registro => registro.Tags.Contains("live"),
+    ResponseWriter = EscritorRespostaSaude.EscreverAsync
+});
+
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = registro => registro.Tags.Contains("ready"),
+    ResponseWriter = EscritorRespostaSaude.EscreverAsync
+});
 
 app.Run();
 public partial class Program;

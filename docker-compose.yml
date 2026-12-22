@@ -61,6 +61,7 @@ services:
       Jwt__ChaveSecreta: ChaveSecretaDevCentralInteligente2026ComMaisDe32Caracteres!
       Jwt__Emissor: CentralInteligente
       Jwt__Audiencia: CentralInteligente.Clientes
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
     depends_on:
       postgres:
         condition: service_healthy
@@ -68,6 +69,16 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:latest
+    container_name: central-inteligente-aspire-dashboard
+    restart: unless-stopped
+    environment:
+      DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - "18888:18888"
+      - "4317:18889"
 
 volumes:
   postgres_dados:

@@ -9,8 +9,8 @@ using CentralInteligente.Dominio.Usuarios;
 
 namespace CentralInteligente.API.Testes;
 
+[Collection(ColecaoApiTestes.Nome)]
 public sealed class SegurancaMultiTenantTestes(CentralInteligenteWebFactory factory)
-    : IClassFixture<CentralInteligenteWebFactory>
 {
     private readonly HttpClient _client = factory.CreateClient();
 
