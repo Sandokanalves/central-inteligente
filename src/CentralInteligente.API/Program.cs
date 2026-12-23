@@ -183,6 +183,23 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+// CORS configurável por ambiente (nunca AllowAnyOrigin em produção!)
+var origensCors = builder.Configuration.GetSection("Cors:OrigensPermitidas").Get<string[]>() ?? [];
+builder.Services.AddCors(opcoes =>
+{
+    opcoes.AddPolicy("PoliticaFrontEnd", politica =>
+    {
+        if (origensCors.Length > 0)
+        {
+            politica
+                .WithOrigins(origensCors)
+                .WithHeaders("Authorization", "Content-Type", "X-Correlation-Id")
+                .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                .WithExposedHeaders("X-Correlation-Id");
+        }
+    });
+});
+
 var app = builder.Build();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
@@ -199,6 +216,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("PoliticaFrontEnd");
 
 // Ordem obrigatória: 1º Autenticação (quem é), 2º Autorização (o que pode fazer)
 app.UseAuthentication();
