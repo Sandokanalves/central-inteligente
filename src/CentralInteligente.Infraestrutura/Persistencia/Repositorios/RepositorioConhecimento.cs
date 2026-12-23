@@ -1,6 +1,7 @@
 using CentralInteligente.Aplicacao.Conhecimento;
 using CentralInteligente.Dominio.Conhecimento;
 using Microsoft.EntityFrameworkCore;
+using Pgvector;
 
 namespace CentralInteligente.Infraestrutura.Persistencia.Repositorios;
 
@@ -52,4 +53,24 @@ public sealed class RepositorioConhecimento(CentralInteligenteDbContext contexto
             .Select(x => x.Artigo)
             .ToList();
     }
+
+     // Busca semântica no PostgreSQL usando Distância de Cosseno (<=>) + Filtro Global Multi-Tenant!
+ public async Task<IReadOnlyList<ArtigoConhecimento>> BuscarPorVetorAsync(
+     float[] vetorConsulta,
+     int limite = 3,
+     CancellationToken cancellationToken = default)
+ {
+     var vetor = new Vector(vetorConsulta);
+
+     return await contexto.ArtigosConhecimento
+         .FromSqlInterpolated($"""
+             SELECT * FROM artigos_conhecimento
+             WHERE "Embedding" IS NOT NULL
+             ORDER BY "Embedding" <=> {vetor}
+             """)
+         .AsNoTracking()
+         .Where(a => a.Ativo)
+         .Take(limite)
+         .ToListAsync(cancellationToken);
+ }
 }

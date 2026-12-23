@@ -21,6 +21,7 @@ public sealed class CentralInteligenteDbContext(
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasPostgresExtension("vector");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CentralInteligenteDbContext).Assembly);
         
         //Filtro Global Multi-Tenant (Fail-Closed): sem EmpresaId válido, retorna 0 chamados.

@@ -22,7 +22,7 @@ public static class DependenciasInfraestrutura
         servicos.AddScoped<IContextoTenant, ContextoTenantPadrao>();
 
         servicos.AddDbContext<CentralInteligenteDbContext>(opcoes =>
-            opcoes.UseNpgsql(connectionString));
+            opcoes.UseNpgsql(connectionString, o => o.UseVector()));
 
 
         servicos.AddScoped<IUnidadeDeTrabalho>(sp =>

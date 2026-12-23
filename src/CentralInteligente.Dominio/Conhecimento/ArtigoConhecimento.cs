@@ -8,6 +8,7 @@ public sealed class ArtigoConhecimento : EntidadeMultiTenant
     public string Conteudo { get; private set; }
     public string Categoria { get; private set; }
     public bool Ativo { get; private set; }
+    public float[]? Embedding { get; private set; }
 
     private ArtigoConhecimento(
         Guid empresaId,
@@ -65,5 +66,14 @@ public sealed class ArtigoConhecimento : EntidadeMultiTenant
 
         if (string.IsNullOrWhiteSpace(categoria))
             throw new ExcecaoDeDominio("A categoria do artigo é obrigatória.");
+    }
+
+    public void DefinirEmbedding(float[] embedding)
+    {
+        if (embedding is null || embedding.Length == 0)
+            throw new ExcecaoDeDominio("O embedding do artigo não pode ser vazio.");
+
+        Embedding = embedding;
+        RegistrarAtualizacao();
     }
 }

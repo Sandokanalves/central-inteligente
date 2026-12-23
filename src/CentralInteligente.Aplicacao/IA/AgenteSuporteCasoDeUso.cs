@@ -8,7 +8,7 @@ namespace CentralInteligente.Aplicacao.IA;
 public sealed class AgenteSuporteCasoDeUso(
     IProvedorLlm provedorLlm,
     IRepositorioConhecimento repositorioConhecimento,
-    IRepositorioChamados repositorioChamados)
+    IRepositorioChamados repositorioChamados, IProvedorEmbedding provedorEmbedding)
 {
     private const int MaximoPassos = 4; // Guardrail contra loop infinito
 
@@ -82,15 +82,23 @@ public sealed class AgenteSuporteCasoDeUso(
             ferramentasUsadas);
     }
 
-    private async Task<string> ExecutarFerramentaAsync(
+        private async Task<string> ExecutarFerramentaAsync(
         ChamadaFerramenta chamada,
         List<FonteCitada> fontes,
         CancellationToken cancellationToken)
     {
         if (chamada.Nome == "buscar_base_conhecimento")
         {
-            var artigos = await repositorioConhecimento.BuscarRelevantesAsync(
-                chamada.Argumento, limite: 3, cancellationToken);
+            var vetorConsulta = await provedorEmbedding.GerarAsync(chamada.Argumento, cancellationToken);
+            var artigos = await repositorioConhecimento.BuscarPorVetorAsync(
+                vetorConsulta, limite: 3, cancellationToken);
+
+            // Fallback híbrido para artigos antigos que ainda não têm embedding
+            if (artigos.Count == 0)
+            {
+                artigos = await repositorioConhecimento.BuscarRelevantesAsync(
+                    chamada.Argumento, limite: 3, cancellationToken);
+            }
 
             if (artigos.Count == 0)
                 return "Nenhum artigo encontrado na base de conhecimento desta empresa.";

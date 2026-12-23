@@ -41,3 +41,8 @@ public sealed record RespostaAgente(
     string Resposta,
     IReadOnlyList<FonteCitada> Fontes,
     IReadOnlyList<string> FerramentasUsadas);
+
+public interface IProvedorEmbedding
+{
+    Task<float[]> GerarAsync(string texto, CancellationToken cancellationToken = default);
+}

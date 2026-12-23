@@ -103,12 +103,18 @@ if (string.Equals(provedorIa, "Gemini", StringComparison.OrdinalIgnoreCase)
             sp.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(ProvedorLlmGemini)),
             apiKeyIa,
             modeloIa));
+
+    builder.Services.AddHttpClient<ProvedorEmbeddingGemini>();
+    builder.Services.AddScoped<IProvedorEmbedding>(sp =>
+        new ProvedorEmbeddingGemini(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(ProvedorEmbeddingGemini)),
+            apiKeyIa));
 }
 else
 {
     builder.Services.AddSingleton<IProvedorLlm, ProvedorLlmLocal>();
+    builder.Services.AddSingleton<IProvedorEmbedding, ProvedorEmbeddingLocal>();
 }
-
 // Autenticação JWT Bearer
 var chaveJwt = builder.Configuration["Jwt:ChaveSecreta"]
     ?? throw new InvalidOperationException("Jwt:ChaveSecreta não configurada.");
