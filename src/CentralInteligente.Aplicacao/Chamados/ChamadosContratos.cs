@@ -7,6 +7,7 @@ public interface IRepositorioChamados
     Task AdicionarAsync(Chamado chamado, CancellationToken cancellationToken = default);
     Task<Chamado?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<Chamado>> ListarAsync(StatusChamado? status = null, CancellationToken cancellationToken = default);
+    Task<Chamado?> ObterPorProtocoloAsync(string protocolo, CancellationToken cancellationToken = default);
 }
 
 public sealed record AbrirChamadoRequisicao(

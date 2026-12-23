@@ -20,6 +20,7 @@ public sealed class CentralInteligenteWebFactory : WebApplicationFactory<Program
         builder.UseSetting("Jwt:Audiencia", "CentralInteligente.Clientes");
         builder.UseSetting("ConnectionStrings:Redis", "localhost:6379");
         builder.UseSetting("ConnectionStrings:RabbitMq", "amqp://guest:dev_local_password@localhost:5672");
+        builder.UseSetting("IA:Provedor", "Local");
     }
 
     public async Task InitializeAsync()

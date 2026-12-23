@@ -17,6 +17,9 @@ using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using CentralInteligente.Aplicacao.Conhecimento;
+using CentralInteligente.Aplicacao.IA;
+using CentralInteligente.Infraestrutura.IA;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -84,6 +87,27 @@ builder.Services.AddScoped<LoginCasoDeUso>();
 builder.Services.AddScoped<AbrirChamadoCasoDeUso>();
 builder.Services.AddScoped<AlterarStatusChamadoCasoDeUso>();
 builder.Services.AddScoped<ListarChamadosCasoDeUso>();
+builder.Services.AddScoped<CriarArtigoCasoDeUso>();
+builder.Services.AddScoped<AgenteSuporteCasoDeUso>();
+
+var provedorIa = builder.Configuration["IA:Provedor"];
+var apiKeyIa = builder.Configuration["IA:ApiKey"];
+var modeloIa = builder.Configuration["IA:Modelo"] ?? "gemini-3.5-flash-lite";
+
+if (string.Equals(provedorIa, "Gemini", StringComparison.OrdinalIgnoreCase)
+    && !string.IsNullOrWhiteSpace(apiKeyIa))
+{
+    builder.Services.AddHttpClient<ProvedorLlmGemini>();
+    builder.Services.AddScoped<IProvedorLlm>(sp =>
+        new ProvedorLlmGemini(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(ProvedorLlmGemini)),
+            apiKeyIa,
+            modeloIa));
+}
+else
+{
+    builder.Services.AddSingleton<IProvedorLlm, ProvedorLlmLocal>();
+}
 
 // Autenticação JWT Bearer
 var chaveJwt = builder.Configuration["Jwt:ChaveSecreta"]
@@ -138,6 +162,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
     Predicate = registro => registro.Tags.Contains("ready"),
     ResponseWriter = EscritorRespostaSaude.EscreverAsync
 });
+app.MapEndpointsConhecimentoIa();
 
 app.Run();
 public partial class Program;

@@ -9,6 +9,7 @@ using CentralInteligente.Aplicacao.Chamados;
 using CentralInteligente.Infraestrutura.Seguranca;
 using CentralInteligente.Infraestrutura.Cache;
 using CentralInteligente.Infraestrutura.Mensageria;
+using CentralInteligente.Aplicacao.Conhecimento;
 
 namespace CentralInteligente.Infraestrutura;
 
@@ -41,6 +42,8 @@ public static class DependenciasInfraestrutura
         
         servicos.AddSingleton<IPublicadorEventos>(_ =>
             new PublicadorEventosRabbitMq(rabbitMqConnectionString));
+        
+        servicos.AddScoped<IRepositorioConhecimento, RepositorioConhecimento>();
 
         servicos.AddScoped<IRepositorioEmpresas, RepositorioEmpresas>();
 

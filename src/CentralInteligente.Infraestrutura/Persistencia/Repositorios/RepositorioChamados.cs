@@ -27,4 +27,11 @@ public sealed class RepositorioChamados(CentralInteligenteDbContext contexto) : 
             .OrderByDescending(c => c.CriadoEmUtc)
             .ToListAsync(cancellationToken);
     }
+    public Task<Chamado?> ObterPorProtocoloAsync(string protocolo, CancellationToken cancellationToken = default)
+    {
+        var codigo = Protocolo.Criar(protocolo);
+        return contexto.Chamados
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.Protocolo == codigo, cancellationToken);
+    }
 }

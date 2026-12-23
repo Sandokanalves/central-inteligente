@@ -3,6 +3,7 @@ using CentralInteligente.Dominio.Chamados;
 using CentralInteligente.Dominio.Empresas;
 using Microsoft.EntityFrameworkCore;
 using CentralInteligente.Dominio.Usuarios;
+using CentralInteligente.Dominio.Conhecimento;
 
 namespace CentralInteligente.Infraestrutura.Persistencia;
 
@@ -16,6 +17,7 @@ public sealed class CentralInteligenteDbContext(
     public DbSet<Empresa> Empresas => Set<Empresa>();
     public DbSet<Chamado> Chamados => Set<Chamado>();
     public DbSet<Usuario> Usuarios => Set<Usuario>();
+    public DbSet<ArtigoConhecimento> ArtigosConhecimento => Set<ArtigoConhecimento>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -26,6 +28,8 @@ public sealed class CentralInteligenteDbContext(
             .HasQueryFilter(c => c.EmpresaId == EmpresaAtualId);
         modelBuilder.Entity<Usuario>()
             .HasQueryFilter(u => u.EmpresaId == EmpresaAtualId);
+        modelBuilder.Entity<ArtigoConhecimento>()
+            .HasQueryFilter(a => a.EmpresaId == EmpresaAtualId);
     }
      
     public Task<int> SalvarAlteracoesAsync(CancellationToken cancellationToken = default) =>

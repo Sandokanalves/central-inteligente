@@ -85,6 +85,48 @@ namespace CentralInteligente.Infraestrutura.Persistencia.Migracoes
                     b.ToTable("chamados", (string)null);
                 });
 
+            modelBuilder.Entity("CentralInteligente.Dominio.Conhecimento.ArtigoConhecimento", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("AtualizadoEmUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)");
+
+                    b.Property<DateTimeOffset>("CriadoEmUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EmpresaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmpresaId", "Ativo");
+
+                    b.HasIndex("EmpresaId", "Categoria");
+
+                    b.ToTable("artigos_conhecimento", (string)null);
+                });
+
             modelBuilder.Entity("CentralInteligente.Dominio.Empresas.Empresa", b =>
                 {
                     b.Property<Guid>("Id")
