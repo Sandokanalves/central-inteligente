@@ -20,10 +20,56 @@ using OpenTelemetry.Trace;
 using CentralInteligente.Aplicacao.Conhecimento;
 using CentralInteligente.Aplicacao.IA;
 using CentralInteligente.Infraestrutura.IA;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.OpenApi;
+using Scalar.AspNetCore;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(opcoes =>
+{
+    opcoes.AddDocumentTransformer((documento, _, _) =>
+    {
+        documento.Info.Title = "Central Inteligente API";
+        documento.Info.Version = "v1";
+        documento.Info.Description = "SaaS Multi-Tenant de Atendimento com SLA, Redis, RabbitMQ, OpenTelemetry e Agente de IA (RAG + pgvector).";
+
+        documento.Components ??= new OpenApiComponents();
+        documento.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>(StringComparer.Ordinal);
+        documento.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            Description = "Cole aqui apenas o accessToken JWT obtido em POST /api/auth/login (sem a palavra Bearer)."
+        };
+
+        return Task.CompletedTask;
+    });
+
+    opcoes.AddOperationTransformer((operacao, contexto, _) =>
+    {
+        var exigeAuth = contexto.Description.ActionDescriptor.EndpointMetadata
+            .OfType<IAuthorizeData>()
+            .Any();
+
+        if (exigeAuth)
+        {
+            operacao.Security ??= [];
+            operacao.Security.Add(new OpenApiSecurityRequirement
+            {
+                {
+                    new OpenApiSecuritySchemeReference("Bearer", contexto.Document),
+                    []
+                }
+            });
+        }
+
+        return Task.CompletedTask;
+    });
+});
+
 builder.Services.AddExceptionHandler<TratadorExcecoesGlobal>();
 builder.Services.AddProblemDetails();
 // Faz o console exibir os dados do escopo (CorrelationId) em cada linha de log
@@ -145,6 +191,11 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference(opcoes =>
+    {
+        opcoes.WithTitle("Central Inteligente — Documentação Interativa");
+    });
+
 }
 
 app.UseHttpsRedirection();
